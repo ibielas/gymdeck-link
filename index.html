@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Back to GymDeck</title>
+<style>
+:root{--bg:#0B0B0C;--accent:#C6F432;--onAccent:#0B0B0C;--text:#F2F2F2;--textMuted:#9A9AA0}
+body{margin:0;padding:32px 16px;background:var(--bg);color:var(--text);font:16px/24px system-ui,sans-serif;text-align:center}
+a,button{display:block;width:100%;max-width:360px;margin:16px auto;min-height:48px;line-height:48px;border:0;border-radius:999px;font:600 16px/48px system-ui,sans-serif;text-decoration:none}
+a{background:var(--accent);color:var(--onAccent)}
+button{background:none;border:2px solid var(--textMuted);color:var(--text);line-height:44px}
+p{color:var(--textMuted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Back to GymDeck</h1>
+<p id="msg">Sending you back to the gym machine...</p>
+<a id="go" href="#" hidden>Continue to GymDeck</a>
+<button id="copy" type="button" hidden>Copy this address</button>
+<p id="help" hidden>If GymDeck doesn't open: be on the same Wi-Fi as the machine, or copy this address and paste it in GymDeck under "Paste the address instead".</p>
+<script>
+// Forwards Spotify's answer to the gym machine on the home network. The destination is fixed here (edit this line
+// before publishing if the machine's address changes) and never read from the address, so this page can't be used to send anyone anywhere else.
+var RETURN_URL = 'http://192.168.1.197:8088/c/spotify/return';
+(function () {
+  var from = new URLSearchParams(location.search), to = new URLSearchParams();
+  ['code', 'state', 'error'].forEach(function (k) { if (from.get(k)) to.set(k, from.get(k)); });
+  if (!to.get('state')) { document.getElementById('msg').textContent = 'Nothing to send. Start from GymDeck: Me, then Music.'; return; }
+  var url = RETURN_URL + '?' + to.toString(), go = document.getElementById('go'), copy = document.getElementById('copy');
+  go.href = url; go.hidden = copy.hidden = document.getElementById('help').hidden = false;
+  copy.onclick = function () { navigator.clipboard.writeText(location.href).then(function () { copy.textContent = 'Copied'; }); };
+  location.replace(url);
+})();
+</script>
+</body>
+</html>
